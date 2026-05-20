@@ -1,0 +1,38 @@
+NATARAJA BACKGROUND IMAGE SETUP
+=================================
+
+1. SAVE THE IMAGE:
+   - Save the Nataraja image file as: nataraja_bg.png
+   - Place it in: e:\classical dance\
+   - (Same folder as index.html, admin.html, etc.)
+
+2. UPDATE THE CSS:
+   - Open: e:\classical dance\style.css
+   - Find this line (around line 12):
+     background-image: url('data:image/svg+xml;utf8,...')
+   
+   - Replace it with:
+     background-image: url('nataraja_bg.png');
+   
+   - Keep this line:
+     background-size: cover;
+     background-position: center;
+     background-attachment: fixed;
+
+3. REFRESH YOUR BROWSER:
+   - Clear browser cache (Ctrl+Shift+Delete)
+   - Refresh the page (Ctrl+F5)
+   - The Nataraja background should appear with the UI overlaid
+
+4. THE DESIGN INCLUDES:
+   ✓ Semi-transparent cards and modals for readability
+   ✓ Golden accent borders that complement the image
+   ✓ Dark maroon header with proper contrast
+   ✓ Glass-morphism effects (backdrop blur) on elements
+   ✓ Professional overlay system for text visibility
+
+If the image doesn't appear, make sure:
+- The filename is exactly: nataraja_bg.png
+- The file is in: e:\classical dance\
+- CSS has been updated with the correct path
+- Browser cache has been cleared

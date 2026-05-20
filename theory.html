@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuchipudi Theory - Student</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="decor">~ ఓం ~</div>
+    <h1>కూచిపూడి</h1>
+    <h1>Theory Lessons</h1>
+    <p class="subtitle" id="pageSubtitle">Study the foundations of Kuchipudi dance</p>
+    <div class="decor">~ ~ ~</div>
+  </header>
+
+  <div class="container">
+    <!-- Back to Dashboard -->
+    <div style="margin-bottom: 24px; display: flex; gap: 10px;">
+      <a href="student.html" class="btn btn-sm btn-outline">← Back to Dashboard</a>
+      <button onclick="location.reload()" class="btn btn-sm btn-outline">🔄 Refresh</button>
+    </div>
+
+    <!-- Progress Stats -->
+    <div class="dashboard-bar">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="stat-label">Views</div>
+        <div class="stat-value" id="theoryProgress">0</div>
+      </div>
+    </div>
+
+    <!-- Theory Content -->
+    <div class="section-header">
+      <h2>Theory Videos</h2>
+      <p style="color:#94A3B8; margin-top:8px;">Watch these videos to build your theoretical understanding</p>
+    </div>
+    <div id="infoMessage" style="background:rgba(59,130,246,0.1);border:1px solid #3B82F6;padding:12px;border-radius:10px;margin-bottom:18px;font-size:0.95em;color:#38BDF8;">
+      Loading theory links...
+    </div>
+    <div class="links-container" id="theoryLinksList">
+      <div class="empty-state">Loading theory links...</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let student = null;
+
+    // On page load - wait for App to be ready
+    (function() {
+      setTimeout(function() {
+        try {
+          student = App.getCurrentStudent();
+          if (!student) {
+            window.location.href = 'index.html';
+            return;
+          }
+          document.getElementById('pageSubtitle').textContent = `${student.name} - ${student.batch}`;
+          loadTheoryLinks();
+        } catch (e) {
+          console.error('Error on page load:', e);
+          document.getElementById('infoMessage').innerHTML = `<strong style="color:red;">Error: ${e.message}</strong>`;
+        }
+      }, 100); // Small delay to ensure App is initialized
+    })();
+
+    function loadTheoryLinks() {
+      try {
+        const links = App.getLinks();
+        const theoryLinks = links.theory || [];
+        const container = document.getElementById('theoryLinksList');
+        const infoMessage = document.getElementById('infoMessage');
+
+        if (theoryLinks.length === 0) {
+          infoMessage.innerHTML = 'No theory links are available yet. Please ask your admin to upload theory videos.';
+          container.innerHTML = '<div class="empty-state">No theory videos uploaded yet.</div>';
+          updateProgress();
+          return;
+        }
+
+        infoMessage.innerHTML = `Showing ${theoryLinks.length} theory video${theoryLinks.length !== 1 ? 's' : ''}. Click any title to watch.`;
+        container.innerHTML = theoryLinks.map(link => {
+          const viewCount = App.getViewCount(student.name, 'theory', link.id);
+          const isViewed = viewCount > 0;
+          return `
+            <div class="link-item ${isViewed ? 'watched' : ''}">
+              <div class="link-info">
+                <div class="link-title">
+                  <a href="#" onclick="openLink(${link.id}, '${link.url}', 'theory'); return false;">${link.title}</a>
+                </div>
+                <div class="link-description">Learn about the history, mudras, costumes, and theory of Kuchipudi</div>
+              </div>
+              <div class="link-actions">
+                <span style="color: ${isViewed ? '#38BDF8' : '#64748B'}; font-size: 0.85em; margin-right: 10px;">
+                  ${viewCount} view${viewCount !== 1 ? 's' : ''}
+                </span>
+                <button class="btn btn-sm btn-outline" onclick="openLink(${link.id}, '${link.url}', 'theory')">
+                  ▶ Watch
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        // Update progress
+        updateProgress();
+      } catch (e) {
+        document.getElementById('infoMessage').innerHTML = `<strong style="color:red;">Error loading theory links: ${e.message}</strong>`;
+        document.getElementById('theoryLinksList').innerHTML = '<div class="empty-state">Unable to load theory links.</div>';
+      }
+    }
+
+    function openLink(linkId, url, category) {
+      // Record the view
+      App.recordView(student.name, category, linkId);
+      // Open the YouTube link in new tab
+      window.open(url, '_blank');
+      // Reload to update UI
+      setTimeout(() => loadTheoryLinks(), 100);
+    }
+
+    function updateProgress() {
+      const progress = App.getProgress(student.name);
+      document.getElementById('theoryProgress').textContent = progress.theory;
+    }
+  </script>
+</body>
+</html>

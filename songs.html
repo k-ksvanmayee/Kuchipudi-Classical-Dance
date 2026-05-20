@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuchipudi Songs - Student</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="decor">~ ఓం ~</div>
+    <h1>కూచిపూడి</h1>
+    <h1>Songs & Performances</h1>
+    <p class="subtitle" id="pageSubtitle">Enjoy beautiful Kuchipudi performances</p>
+    <div class="decor">~ ~ ~</div>
+  </header>
+
+  <div class="container">
+    <!-- Back to Dashboard -->
+    <div style="margin-bottom: 24px;">
+      <a href="student.html" class="btn btn-sm btn-outline">← Back to Dashboard</a>
+    </div>
+
+    <!-- Progress Stats -->
+    <div class="dashboard-bar">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div class="stat-label">Views</div>
+        <div class="stat-value" id="songsProgress">0</div>
+      </div>
+    </div>
+
+    <!-- Songs Content -->
+    <div class="section-header">
+      <h2>Songs & Performances</h2>
+      <p style="color:#94A3B8; margin-top:8px;">Watch these beautiful Kuchipudi performances and dance dramas</p>
+    </div>
+    <div id="debugInfo" style="background:rgba(59,130,246,0.1);border:1px solid #3B82F6;padding:10px;border-radius:8px;margin-bottom:15px;font-size:0.85em;color:#38BDF8;">
+      Loading...
+    </div>
+    <div class="links-container" id="songsLinksList">
+      <div class="empty-state">Loading songs links...</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let student = null;
+
+    // On page load
+    (function() {
+      student = App.getCurrentStudent();
+      if (!student) {
+        window.location.href = 'index.html';
+        return;
+      }
+      document.getElementById('pageSubtitle').textContent = `${student.name} - ${student.batch}`;
+      loadSongsLinks();
+    })();
+
+    function loadSongsLinks() {
+      const links = App.getLinks();
+      const songsLinks = links.songs || [];
+      const container = document.getElementById('songsLinksList');
+      
+      // Debug: show count
+      document.getElementById('debugInfo').innerHTML = `<strong>📊 ${songsLinks.length} songs links found</strong> — Admin uploaded these videos for you to enjoy.`;
+      
+      if (songsLinks.length === 0) {
+        container.innerHTML = '<div class="empty-state">No songs links available yet. Ask your admin to upload links!</div>';
+        return;
+      }
+
+      container.innerHTML = songsLinks.map(link => {
+        const viewCount = App.getViewCount(student.name, 'songs', link.id);
+        const isViewed = viewCount > 0;
+        return `
+          <div class="link-item ${isViewed ? 'watched' : ''}">
+            <div class="link-info">
+              <div class="link-title">
+                <a href="#" onclick="openLink(${link.id}, '${link.url}', 'songs'); return false;">${link.title}</a>
+              </div>
+              <div class="link-description">Enjoy Kuchipudi dance performances, songs, and dance dramas</div>
+            </div>
+            <div class="link-actions">
+              <span style="color: ${isViewed ? '#38BDF8' : '#64748B'}; font-size: 0.85em; margin-right: 10px;">
+                ${viewCount} view${viewCount !== 1 ? 's' : ''}
+              </span>
+              <button class="btn btn-sm btn-outline" onclick="openLink(${link.id}, '${link.url}', 'songs')">
+                ▶ Watch
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      // Update progress
+      updateProgress();
+    }
+
+    function openLink(linkId, url, category) {
+      // Record the view
+      App.recordView(student.name, category, linkId);
+      // Open the YouTube link in new tab
+      window.open(url, '_blank');
+      // Reload to update UI
+      setTimeout(() => loadSongsLinks(), 100);
+    }
+
+    function updateProgress() {
+      const progress = App.getProgress(student.name);
+      document.getElementById('songsProgress').textContent = progress.songs;
+    }
+  </script>
+</body>
+</html>

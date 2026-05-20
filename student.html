@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Kuchipudi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="decor">~ ఓం ~</div>
+    <h1>కూచిపూడి</h1>
+    <h1>Student Dashboard</h1>
+    <p class="subtitle" id="studentHeaderGreeting">Welcome!</p>
+    <div class="decor">~ ~ ~</div>
+  </header>
+
+  <div class="container">
+    <!-- Student Information Banner -->
+    <div class="student-info-card">
+      <div class="info-details">
+        <h2 id="studentCardGreeting">Welcome, Student!</h2>
+        <p>Your Kuchipudi learning journey is active. Access your lessons below.</p>
+      </div>
+      <button class="btn btn-sm btn-danger logout-btn" onclick="App.logout()">Logout</button>
+    </div>
+
+    <!-- Master Dashboard Grid -->
+    <div class="dashboard-grid">
+      
+      <!-- Theory Card -->
+      <div class="master-card">
+        <div class="card-badge"><span id="statTheory">0</span> views</div>
+        <div class="card-icon">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Theory Lessons</h3>
+          <p>Explore Kuchipudi's divine history, rich mudras, expressions, and theoretical foundations.</p>
+        </div>
+        <a href="theory.html" class="btn card-btn">Start Learning</a>
+      </div>
+
+      <!-- Basic Steps Card -->
+      <div class="master-card">
+        <div class="card-badge"><span id="statSteps">0</span> views</div>
+        <div class="card-icon">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 14a2.5 2.5 0 0 0 2.5-2.5V7.5C8 5 6.5 4 5 4S2 5 2 7.5v4A2.5 2.5 0 0 0 4.5 14h1z"></path>
+            <path d="M18.5 20a2.5 2.5 0 0 0 2.5-2.5v-4c0-2.5-1.5-3.5-3-3.5s-3 1-3 3.5v4a2.5 2.5 0 0 0 2.5 2.5h1z"></path>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Basic Steps</h3>
+          <p>Master foundational adavus, posture alignments, and rhythmic leg movements.</p>
+        </div>
+        <a href="steps.html" class="btn card-btn">Practice Steps</a>
+      </div>
+
+      <!-- Songs Card -->
+      <div class="master-card">
+        <div class="card-badge"><span id="statSongs">0</span> views</div>
+        <div class="card-icon">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div class="card-content">
+          <h3>Songs & Performances</h3>
+          <p>Learn core items, dance dramas, and full song choreographies with expressional items.</p>
+        </div>
+        <a href="songs.html" class="btn card-btn">Watch Songs</a>
+      </div>
+
+    </div>
+  </div>
+
+    <script src="app.js"></script>
+    <script>
+      // On page load - validate student session and load progress
+      (function() {
+        const student = App.getCurrentStudent();
+        if (!student) {
+          window.location.href = 'index.html';
+          return;
+        }
+        document.getElementById('studentHeaderGreeting').textContent = `Welcome, ${student.name} (${student.batch})`;
+        document.getElementById('studentCardGreeting').textContent = `Welcome, ${student.name}! (${student.batch})`;
+        
+        // Load and display progress
+        const progress = App.getProgress(student.name);
+        document.getElementById('statTheory').textContent = progress.theory;
+        document.getElementById('statSteps').textContent = progress.steps;
+        document.getElementById('statSongs').textContent = progress.songs;
+      })();
+    </script>
+</body>
+</html>

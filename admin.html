@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Kuchipudi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+  <!-- Load app.js first -->
+  <script src="app.js"></script>
+  
+  <header>
+    <div class="decor">~ ఓం ~</div>
+    <h1>కూచిపూడి</h1>
+    <h1>Admin Panel</h1>
+    <p class="subtitle">Manage students, upload lesson links, and track progress</p>
+    <div class="decor">~ ~ ~</div>
+  </header>
+
+  <div class="admin-layout">
+    <nav class="admin-sidebar">
+      <button class="tab-btn active" onclick="switchTab('studentsTab', this)">
+        👥 Students
+      </button>
+      <button class="tab-btn" onclick="switchTab('linksTab', this)">
+        🔗 Upload Links
+      </button>
+      <button class="tab-btn" onclick="switchTab('progressTab', this)">
+        📊 Progress
+      </button>
+      <button class="tab-btn" onclick="App.logout()" style="color:#ff6666;">
+        🚪 Logout
+      </button>
+    </nav>
+
+    <div class="admin-content">
+      <!-- Students Tab -->
+      <div id="studentsTab" class="admin-section active">
+        <h3>👥 Students</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Batch</th>
+                <th>Confirmed</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Upload Links Tab -->
+      <div id="linksTab" class="admin-section">
+        <h3>🔗 Upload YouTube Links</h3>
+        <form onsubmit="handleAddLink(event)" style="max-width: 500px;">
+          <div class="form-group">
+            <label for="linkTitle">Video Title</label>
+            <input type="text" id="linkTitle" placeholder="e.g. Kuchipudi Basic Footwork" required>
+          </div>
+          <div class="form-group">
+            <label for="linkUrl">YouTube URL</label>
+            <input type="url" id="linkUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+          </div>
+          <div class="form-group">
+            <label for="linkCategory">Category</label>
+            <select id="linkCategory">
+              <option value="theory">📖 Theory</option>
+              <option value="steps">🦶 Basic Steps</option>
+              <option value="songs">🎵 Songs</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Add Link</button>
+        </form>
+
+        <hr style="border-color:#8b4513; margin: 30px 0;">
+
+        <h4 style="color:#d4b896; margin-bottom:15px;">Manage Existing Links</h4>
+        <div id="allLinksContainer"></div>
+      </div>
+
+      <!-- Progress Tab -->
+      <div id="progressTab" class="admin-section">
+        <h3>📊 Student Progress</h3>
+        <div class="form-group" style="max-width: 400px;">
+          <label for="progressStudentSelect">Select Student</label>
+          <select id="progressStudentSelect" onchange="renderProgressView()">
+            <option value="">-- Select --</option>
+          </select>
+        </div>
+        <div id="progressDetails"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'studentsTab') renderStudents();
+      if (tabId === 'linksTab') renderAllLinks();
+      if (tabId === 'progressTab') { populateStudentSelect(); renderProgressView(); }
+    }
+
+    // ====== STUDENTS TAB ======
+    function renderStudents() {
+      const students = App.getStudents();
+      const tbody = document.getElementById('studentsTableBody');
+      if (students.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b5b4f;">No students registered yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = students.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${s.name}</td>
+          <td>${s.batch}</td>
+          <td>${s.confirmed ? '✅ Yes' : '❌ No'}</td>
+          <td>
+            <button class="btn btn-sm ${s.confirmed ? 'btn-danger' : 'btn-success'}"
+              onclick="toggleConfirm(${s.id})">
+              ${s.confirmed ? 'Unconfirm' : 'Confirm'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleConfirm(id) {
+      App.toggleConfirmation(id);
+      renderStudents();
+    }
+
+    // ====== LINKS TAB ======
+    function handleAddLink(e) {
+      e.preventDefault();
+      const title = document.getElementById('linkTitle').value.trim();
+      const url = document.getElementById('linkUrl').value.trim();
+      const category = document.getElementById('linkCategory').value;
+      
+      if (!title || !url) {
+        alert('Please enter both title and URL');
+        return;
+      }
+      
+      App.addLink(category, title, url);
+      document.getElementById('linkTitle').value = '';
+      document.getElementById('linkUrl').value = '';
+      renderAllLinks();
+      
+      // Show success message with link details
+      const newLinks = App.getLinks()[category];
+      const latestLink = newLinks[newLinks.length - 1];
+      alert('✅ Link added successfully!\n\nTitle: ' + latestLink.title + '\nURL: ' + latestLink.url + '\nCategory: ' + category + '\n\nTotal ' + category + ' links: ' + newLinks.length);
+    }
+
+    function renderAllLinks() {
+      const links = App.getLinks();
+      const container = document.getElementById('allLinksContainer');
+      const categories = [
+        { key: 'theory', label: '📖 Theory' },
+        { key: 'steps', label: '🦶 Basic Steps' },
+        { key: 'songs', label: '🎵 Songs' }
+      ];
+
+      container.innerHTML = categories.map(cat => {
+        const items = links[cat.key] || [];
+        return `
+          <div style="margin-bottom:25px;">
+            <h4 style="color:#ffd700; margin-bottom:10px;">${cat.label} (${items.length})</h4>
+            ${items.length === 0 ? '<p style="color:#6b5b4f;">No links</p>' : ''}
+            ${items.map(link => `
+              <div class="link-item">
+                <div class="link-info">
+                  <div class="link-title">
+                    <a href="${link.url}" target="_blank" rel="noopener">${link.title}</a>
+                  </div>
+                </div>
+                <div class="link-actions">
+                  <button class="btn btn-sm btn-danger" onclick="deleteLink('${cat.key}', ${link.id})">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteLink(category, id) {
+      if (confirm('Delete this link? It will also be removed from student progress.')) {
+        App.deleteLink(category, id);
+        renderAllLinks();
+      }
+    }
+
+    // ====== PROGRESS TAB ======
+    function populateStudentSelect() {
+      const students = App.getStudents();
+      const select = document.getElementById('progressStudentSelect');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">-- Select --</option>' +
+        students.map(s => `<option value="${s.name}" ${s.name === currentVal ? 'selected' : ''}>${s.name} (${s.batch})</option>`).join('');
+    }
+
+    function renderProgressView() {
+      const name = document.getElementById('progressStudentSelect').value;
+      const container = document.getElementById('progressDetails');
+      if (!name) {
+        container.innerHTML = '<p style="color:#6b5b4f;">Select a student to view their progress.</p>';
+        return;
+      }
+
+      const student = App.getStudentData(name);
+      if (!student) {
+        container.innerHTML = '<p style="color:#ff6666;">Student not found.</p>';
+        return;
+      }
+
+      const links = App.getLinks();
+      const categories = [
+        { key: 'theory', label: '📖 Theory', items: links.theory },
+        { key: 'steps', label: '🦶 Basic Steps', items: links.steps },
+        { key: 'songs', label: '🎵 Songs', items: links.songs }
+      ];
+
+      container.innerHTML = `
+        <div style="background:rgba(30,41,59,0.4);border-radius:15px;padding:25px;margin-top:15px;">
+          <h4 style="color:#F8FAFC;font-size:1.2em;margin-bottom:5px;">${student.name}</h4>
+          <p style="color:#94A3B8;margin-bottom:20px;">Batch: ${student.batch} | ${student.confirmed ? '✅ Confirmed' : '❌ Not confirmed'}</p>
+          ${categories.map(cat => {
+            const viewData = student.progress[cat.key] || {};
+            const totalViews = Object.values(viewData).reduce((sum, count) => sum + count, 0);
+            const viewDetails = Object.entries(viewData).filter(([id, count]) => count > 0).map(([id, count]) => {
+              const link = cat.items.find(l => l.id == id);
+              return link ? `${link.title} (${count})` : '';
+            }).filter(t => t);
+            return `
+              <div style="margin-bottom:20px;">
+                <div style="display:flex;justify-content:space-between;color:#F8FAFC;margin-bottom:5px;">
+                  <span>${cat.label}</span>
+                  <span style="color:#38BDF8;font-weight:600;">${totalViews} view${totalViews !== 1 ? 's' : ''}</span>
+                </div>
+                ${viewDetails.length > 0 ? `
+                  <div style="margin-top:8px;font-size:0.85em;color:#38BDF8;">
+                    📊 ${viewDetails.join(', ')}
+                  </div>
+                ` : '<div style="margin-top:8px;font-size:0.85em;color:#64748B;">No views yet</div>'}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // Init
+    (function() {
+      if (!sessionStorage.getItem('currentAdmin')) {
+        window.location.href = 'index.html';
+        return;
+      }
+      renderStudents();
+    })();
+  </script>
+</body>
+</html>
